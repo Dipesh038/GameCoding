@@ -1,0 +1,68 @@
+import { AchievementDefinition } from '../types'
+
+export const ACHIEVEMENTS: AchievementDefinition[] = [
+  {
+    id: 'first-command',
+    title: 'First Command',
+    description: 'Complete your very first Terminal Quest mission.',
+    icon: 'Terminal',
+    xpBonus: 50,
+    conditionText: 'Complete 1 mission',
+  },
+  {
+    id: 'word-navigator',
+    title: 'Word Navigator',
+    description: 'Master character, line, and word navigation across the command line.',
+    icon: 'Compass',
+    xpBonus: 100,
+    conditionText: 'Complete Missions 1 & 2',
+  },
+  {
+    id: 'selection-master',
+    title: 'Selection Master',
+    description: 'Use Ctrl + Space mark selection with word and line motions without touching the mouse.',
+    icon: 'Highlighter',
+    xpBonus: 120,
+    conditionText: 'Complete Mission 3',
+  },
+  {
+    id: 'command-editor',
+    title: 'Command Editor',
+    description: 'Kill, yank, transpose, and recall history with surgical speed.',
+    icon: 'Wand2',
+    xpBonus: 150,
+    conditionText: 'Complete Missions 4, 5 & 6',
+  },
+  {
+    id: 'process-controller',
+    title: 'Signal Wrangler',
+    description: 'Handle SIGINT, SIGTSTP, EOF, and XON/XOFF terminal flow control.',
+    icon: 'Cpu',
+    xpBonus: 150,
+    conditionText: 'Complete Mission 7',
+  },
+  {
+    id: 'bindkey-engineer',
+    title: 'Bindkey Engineer',
+    description: 'Configure ZLE keymaps, inspect bindings, and master ~/.zshrc workflows.',
+    icon: 'Sliders',
+    xpBonus: 180,
+    conditionText: 'Complete Missions 8 & 9',
+  },
+  {
+    id: 'terminal-expert',
+    title: 'Terminal Expert',
+    description: 'Complete all 10 core Terminal Quest missions.',
+    icon: 'Crown',
+    xpBonus: 300,
+    conditionText: 'Complete all 10 missions',
+  },
+  {
+    id: 'speed-demon',
+    title: 'Velocity Operator',
+    description: 'Score 500+ points in Time Attack mode.',
+    icon: 'Zap',
+    xpBonus: 150,
+    conditionText: 'Score 500+ in Time Attack',
+  },
+]
