@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#10172a">
+    <title>TypeQuest — Learn and play</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: #10172a;
+        color: #eef2ff;
+        font-synthesis: none;
+        --muted: #9ba8c7;
+        --accent: #75e0bd;
+        --panel: #19233b;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        min-height: 100vh;
+        margin: 0;
+        padding: 32px 18px;
+        background: radial-gradient(ellipse at 50% -20%, #263b63 0, transparent 56%), #10172a;
+      }
+
+      button, select, textarea { font: inherit; }
+      button, select { color: inherit; }
+      button:focus-visible, select:focus-visible, textarea:focus-visible {
+        outline: 3px solid #75e0bd;
+        outline-offset: 3px;
+      }
+
+      .app { width: min(760px, 100%); margin: 0 auto; }
+      header { margin-bottom: 28px; }
+      .brand { color: var(--accent); font-size: .82rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+      h1 { margin: 8px 0 6px; font-size: clamp(2rem, 7vw, 3.25rem); letter-spacing: -.05em; }
+      header p, .lesson-note { color: var(--muted); line-height: 1.6; }
+      header p { margin: 0; }
+
+      .card {
+        padding: clamp(20px, 5vw, 34px);
+        border: 1px solid #2b3856;
+        border-radius: 22px;
+        background: rgb(25 35 59 / 92%);
+        box-shadow: 0 24px 70px rgb(0 0 0 / 24%);
+      }
+
+      .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; }
+      .modes { display: flex; gap: 8px; padding: 5px; border-radius: 12px; background: #111a2e; }
+      .mode, .secondary, .primary {
+        border: 0;
+        border-radius: 9px;
+        cursor: pointer;
+        font-weight: 700;
+        transition: background .15s ease, transform .15s ease;
+      }
+      .mode { padding: 10px 15px; color: var(--muted); background: transparent; }
+      .mode[aria-pressed="true"] { color: #10172a; background: var(--accent); }
+      .mode:hover, .secondary:hover, .primary:hover { transform: translateY(-1px); }
+      .lesson-picker { display: flex; align-items: center; gap: 9px; color: var(--muted); font-size: .9rem; }
+      .lesson-picker[hidden] { display: none; }
+      select { max-width: 190px; padding: 10px 30px 10px 12px; border: 1px solid #3a4969; border-radius: 9px; background: #111a2e; }
+      .lesson-note { min-height: 27px; margin: 23px 0 14px; font-size: .95rem; }
+      .prompt {
+        min-height: 130px;
+        padding: 20px;
+        border: 1px solid #2b3856;
+        border-radius: 14px;
+        background: #111a2e;
+        color: #aab6d1;
+        font: 600 clamp(1.05rem, 3.4vw, 1.4rem)/1.9 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        overflow-wrap: anywhere;
+      }
+      .prompt .correct { color: var(--accent); }
+      .prompt .current { border-bottom: 2px solid var(--accent); color: #fff; }
+      .prompt .mistake { border-radius: 3px; background: #773c54; color: #fff; }
+      .typing-input {
+        display: block;
+        width: 100%;
+        min-height: 112px;
+        margin-top: 14px;
+        padding: 16px;
+        resize: vertical;
+        border: 1px solid #3a4969;
+        border-radius: 12px;
+        background: #151f35;
+        color: #eef2ff;
+        font: 1rem/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      }
+      .typing-input::placeholder { color: #7482a0; }
+      .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 18px 0 22px; }
+      .stat { padding: 13px 15px; border-radius: 11px; background: #111a2e; }
+      .stat span { display: block; color: var(--muted); font-size: .78rem; }
+      .stat strong { display: block; margin-top: 5px; font-size: 1.25rem; }
+      .actions { display: flex; align-items: center; gap: 10px; }
+      .primary, .secondary { min-height: 44px; padding: 0 17px; }
+      .primary { color: #10172a; background: var(--accent); }
+      .secondary { border: 1px solid #3a4969; background: transparent; }
+      .primary:disabled { cursor: not-allowed; opacity: .48; transform: none; }
+      .status { min-height: 24px; margin: 14px 0 0; color: var(--accent); font-weight: 650; }
+      .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+      @media (max-width: 520px) {
+        body { padding: 22px 12px; }
+        .toolbar { align-items: flex-start; }
+        .lesson-picker { width: 100%; justify-content: space-between; }
+        select { flex: 1; }
+        .prompt { min-height: 110px; padding: 15px; }
+        .stats { gap: 7px; }
+        .stat { padding: 11px 9px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="app">
+      <header>
+        <div class="brand">TypeQuest</div>
+        <h1>Learn the keys. Build your speed.</h1>
+        <p>A little practice every day makes typing feel effortless.</p>
+      </header>
+
+      <section class="card" aria-label="Typing game">
+        <div class="toolbar">
+          <div class="modes" role="group" aria-label="Game mode">
+            <button class="mode" id="learn-mode" type="button" aria-pressed="true">Learn</button>
+            <button class="mode" id="practice-mode" type="button" aria-pressed="false">Practice</button>
+          </div>
+          <label class="lesson-picker" id="lesson-picker" for="lesson-select">
+            Choose a lesson
+            <select id="lesson-select">
+              <option value="0">1 · Home row</option>
+              <option value="1">2 · Reach and return</option>
+              <option value="2">3 · Real sentences</option>
+            </select>
+          </label>
+        </div>
+
+        <p class="lesson-note" id="lesson-note"></p>
+        <div class="prompt" id="prompt" aria-label="Text to type"></div>
+        <label class="sr-only" for="typing-input">Type the displayed text here</label>
+        <textarea class="typing-input" id="typing-input" rows="3" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Start typing here…"></textarea>
+
+        <div class="stats" aria-label="Your typing statistics">
+          <div class="stat"><span>Speed</span><strong><span id="wpm">0</span> WPM</strong></div>
+          <div class="stat"><span>Accuracy</span><strong id="accuracy">100%</strong></div>
+          <div class="stat"><span>Progress</span><strong id="progress">0%</strong></div>
+        </div>
+
+        <div class="actions">
+          <button class="primary" id="next-button" type="button" disabled>Continue lesson</button>
+          <button class="secondary" id="restart-button" type="button">Restart</button>
+        </div>
+        <p class="status" id="status" role="status" aria-live="polite"></p>
+      </section>
+    </main>
+
+    <script>
+      const lessons = [
+        {
+          title: "Home row",
+          note: "Keep your fingers resting on the home row: left hand on A S D F, right hand on J K L. Type gently and focus on accuracy.",
+          text: "ask a lad; fall; add a salad."
+        },
+        {
+          title: "Reach and return",
+          note: "Reach for nearby keys, then bring your fingers back to the home row. Look at the screen, not your hands.",
+          text: "The quick fox jumps over a lazy dog."
+        },
+        {
+          title: "Real sentences",
+          note: "Now practice a full sentence. Aim for a steady rhythm and let accuracy come before speed.",
+          text: "Small steps each day can build a lasting skill."
+        }
+      ];
+      const practicePrompts = [
+        "A calm mind can learn something new every day.",
+        "Bright stars shine above the quiet town.",
+        "Practice makes progress, one word at a time.",
+        "The best way to learn is to keep trying."
+      ];
+      const promptElement = document.querySelector("#prompt");
+      const input = document.querySelector("#typing-input");
+      const note = document.querySelector("#lesson-note");
+      const lessonSelect = document.querySelector("#lesson-select");
+      const lessonPicker = document.querySelector("#lesson-picker");
+      const nextButton = document.querySelector("#next-button");
+      const status = document.querySelector("#status");
+      let mode = "learn";
+      let promptText = "";
+      let startedAt = null;
+      let completed = false;
+      let practiceIndex = 0;
+
+      function currentLesson() {
+        return lessons[Number(lessonSelect.value)];
+      }
+
+      function setPrompt(text) {
+        promptText = text;
+        input.value = "";
+        startedAt = null;
+        completed = false;
+        nextButton.disabled = true;
+        status.textContent = "";
+        render();
+        updateStats();
+      }
+
+      function render() {
+        const typed = input.value;
+        promptElement.replaceChildren();
+        Array.from(promptText).forEach((character, index) => {
+          const span = document.createElement("span");
+          span.textContent = character;
+          if (index < typed.length) {
+            span.className = typed[index] === character ? "correct" : "mistake";
+          } else if (index === typed.length && !completed) {
+            span.className = "current";
+          }
+          promptElement.append(span);
+        });
+      }
+
+      function updateStats() {
+        const typed = input.value;
+        const correct = Array.from(typed).filter((character, index) => character === promptText[index]).length;
+        const accuracy = typed.length ? Math.round((correct / typed.length) * 100) : 100;
+        const progress = promptText.length ? Math.min(100, Math.floor((typed.length / promptText.length) * 100)) : 0;
+        const elapsedMinutes = startedAt ? Math.max((Date.now() - startedAt) / 60000, 1 / 60) : 0;
+        const wpm = elapsedMinutes ? Math.round((correct / 5) / elapsedMinutes) : 0;
+        document.querySelector("#accuracy").textContent = `${accuracy}%`;
+        document.querySelector("#progress").textContent = `${progress}%`;
+        document.querySelector("#wpm").textContent = String(wpm);
+      }
+
+      function loadSelectedLesson() {
+        const lesson = currentLesson();
+        note.textContent = lesson.note;
+        nextButton.textContent = Number(lessonSelect.value) === lessons.length - 1 ? "Finish lesson" : "Continue lesson";
+        setPrompt(lesson.text);
+      }
+
+      function setMode(nextMode) {
+        mode = nextMode;
+        const learning = mode === "learn";
+        document.querySelector("#learn-mode").setAttribute("aria-pressed", String(learning));
+        document.querySelector("#practice-mode").setAttribute("aria-pressed", String(!learning));
+        lessonPicker.hidden = !learning;
+        if (learning) {
+          loadSelectedLesson();
+        } else {
+          nextButton.textContent = "Next challenge";
+          note.textContent = "Take on a short challenge. Type the text as accurately as you can, then try another.";
+          setPrompt(practicePrompts[practiceIndex % practicePrompts.length]);
+        }
+        input.focus();
+      }
+
+      input.addEventListener("input", () => {
+        if (!startedAt && input.value.length) startedAt = Date.now();
+        const typed = input.value;
+        completed = typed === promptText;
+        if (completed) {
+          nextButton.disabled = false;
+          status.textContent = mode === "learn" ? "Lesson complete — great work!" : "Challenge complete — nice typing!";
+        } else {
+          nextButton.disabled = true;
+          status.textContent = typed.length > promptText.length ? "Remove the extra characters to finish." : "";
+        }
+        render();
+        updateStats();
+      });
+
+      document.querySelector("#learn-mode").addEventListener("click", () => setMode("learn"));
+      document.querySelector("#practice-mode").addEventListener("click", () => setMode("practice"));
+      lessonSelect.addEventListener("change", loadSelectedLesson);
+      document.querySelector("#restart-button").addEventListener("click", () => {
+        setPrompt(promptText);
+        input.focus();
+      });
+      nextButton.addEventListener("click", () => {
+        if (!completed) return;
+        if (mode === "practice") {
+          practiceIndex = (practiceIndex + 1) % practicePrompts.length;
+          setPrompt(practicePrompts[practiceIndex]);
+        } else if (Number(lessonSelect.value) < lessons.length - 1) {
+          lessonSelect.value = String(Number(lessonSelect.value) + 1);
+          loadSelectedLesson();
+        } else {
+          lessonSelect.value = "0";
+          loadSelectedLesson();
+          status.textContent = "All lessons complete — you're building a great habit!";
+        }
+        input.focus();
+      });
+
+      loadSelectedLesson();
+    </script>
+  </body>
+</html>
